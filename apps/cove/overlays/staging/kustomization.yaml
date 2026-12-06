@@ -19,15 +19,15 @@ resources:
 # Update every tag each time a new build is promoted to staging.
 images:
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-api
-      newTag: sha-438e8243b28646aa578441c9bb2325132d813651
+      newTag: sha-3595ee8e345a1cc67041707a2fad41936a143249
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-media
-      newTag: sha-438e8243b28646aa578441c9bb2325132d813651
+      newTag: sha-3595ee8e345a1cc67041707a2fad41936a143249
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-catalog
-      newTag: sha-438e8243b28646aa578441c9bb2325132d813651
+      newTag: sha-3595ee8e345a1cc67041707a2fad41936a143249
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-directory
-      newTag: sha-438e8243b28646aa578441c9bb2325132d813651
+      newTag: sha-3595ee8e345a1cc67041707a2fad41936a143249
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-user
-      newTag: sha-438e8243b28646aa578441c9bb2325132d813651
+      newTag: sha-3595ee8e345a1cc67041707a2fad41936a143249
 
 # Per-env backup serverName (a Barman Cloud Plugin parameter on the Cluster) so
 # staging/prod don't collide under the one `postgres-backups` Garage bucket
