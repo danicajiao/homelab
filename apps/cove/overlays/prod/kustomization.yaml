@@ -79,6 +79,22 @@ patches:
       target:
           kind: Deployment
           name: cove-directory
+    - patch: |-
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+              name: cove-user
+          spec:
+              template:
+                  spec:
+                      containers:
+                          - name: cove-user
+                            env:
+                                - name: IMGPROXY_BASE_URL
+                                  value: "https://api.coveapp.dev/i"
+      target:
+          kind: Deployment
+          name: cove-user
     # Per-env backup serverName (a Barman Cloud Plugin parameter on the Cluster)
     # so staging/prod don't collide under the one `postgres-backups` Garage
     # bucket (backups live at <destinationPath>/<serverName>/).

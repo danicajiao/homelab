@@ -11,6 +11,12 @@
 #   - cove-db-app (CNPG-managed): DATABASE_URL for PostgreSQL connection.
 #     cove-user connects as the `app` user for v1; the schema grants to
 #     cove_user are in place for when role separation is enforced.
+#   - imgproxy-signing-keys: IMGPROXY_KEY and IMGPROXY_SALT for signing the
+#     image URLs in the Summaries that favorites and follows return
+#     (danicajiao/cove#531). Reuses the same secret as cove-media. The
+#     cleanup-guests CronJob doesn't sign anything and doesn't need them.
+#
+# IMGPROXY_BASE_URL defaults to staging; the prod overlay patches it.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -42,6 +48,22 @@ spec:
                             secretKeyRef:
                                 name: cove-db-app
                                 key: uri
+                      # imgproxy URL signing — same keys as cove-media.
+                      - name: IMGPROXY_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: imgproxy-signing-keys
+                                key: IMGPROXY_KEY
+                      - name: IMGPROXY_SALT
+                        valueFrom:
+                            secretKeyRef:
+                                name: imgproxy-signing-keys
+                                key: IMGPROXY_SALT
+                      # Public-facing imgproxy URL prefix. Prod overlay patches this.
+                      - name: IMGPROXY_BASE_URL
+                        value: "https://staging-api.coveapp.dev/i"
+                      - name: IMGPROXY_BUCKET
+                        value: "cove-media"
                   livenessProbe:
                       httpGet:
                           path: /health
