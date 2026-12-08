@@ -17,6 +17,13 @@ spec:
     syncPolicy:
         automated:
             prune: true
-            selfHeal: true
+            # Off on purpose (danicajiao/cove#549). A self-heal sync covers
+            # only the drifted resources and skips hooks, including the
+            # cove-migrate PreSync Job. Argo CD 3.4 also leaves that partial
+            # resource list in the operation state (argoproj/argo-cd#28701),
+            # so the next deploy can skip the hook too. Every git change
+            # still auto-syncs in full. Drift is shown as OutOfSync and
+            # repaired by the next sync or a manual one.
+            selfHeal: false
         syncOptions:
             - CreateNamespace=true
