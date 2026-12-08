@@ -40,3 +40,11 @@ patches:
           - op: replace
             path: /spec/plugins/0/parameters/serverName
             value: cove-db-staging
+    # The migrator password for this environment (danicajiao/cove#548).
+    - target:
+          kind: ExternalSecret
+          name: cove-db-migrator
+      patch: |-
+          - op: replace
+            path: /spec/data/0/remoteRef/key
+            value: cove-db-migrator-password-staging

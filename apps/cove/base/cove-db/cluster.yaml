@@ -50,6 +50,23 @@ spec:
                 - ALTER ROLE cove_directory SET search_path = directory, catalog, public;
                 - ALTER ROLE cove_user      SET search_path = profile, public;
 
+    # Roles CNPG keeps in line with this spec on every reconcile, unlike
+    # postInitApplicationSQL, so existing clusters get them too.
+    # cove_migrator is the login the migration Job uses (danicajiao/cove#548).
+    # It's a member of `app`, and its DATABASE_URL sets role=app, so what
+    # migrations create is owned by `app`, like everything before it. Its
+    # password comes from the cove-db-migrator secret
+    # (external-secret-migrator.yaml).
+    managed:
+        roles:
+            - name: cove_migrator
+              ensure: present
+              login: true
+              inRoles:
+                  - app
+              passwordSecret:
+                  name: cove-db-migrator
+
     # Wire in the Barman Cloud Plugin. isWALArchiver enables continuous WAL
     # archiving (point-in-time recovery); base backups are taken by the
     # ScheduledBackup. barmanObjectName points at the ObjectStore CR.
