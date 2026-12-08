@@ -60,24 +60,3 @@ patches:
           - op: replace
             path: /spec/data/0/remoteRef/key
             value: cove-db-migrator-password-staging
-    # TEMPORARY forced-failure test for danicajiao/cove#549. Revert after the
-    # test: points the migrate Job at a host that doesn't exist, and changes a
-    # cove-api pod annotation so auto-sync starts a sync. Expected: the hook
-    # fails, the sync ends Failed and cove-api does not roll out.
-    - target:
-          kind: Job
-          name: cove-migrate
-      patch: |-
-          - op: replace
-            path: /spec/template/spec/containers/0/env/0
-            value:
-                name: DATABASE_URL
-                value: postgresql://nobody:x@cove-db-rw-does-not-exist:5432/cove?sslmode=disable&connect_timeout=5
-    - target:
-          kind: Deployment
-          name: cove-api
-      patch: |-
-          - op: add
-            path: /spec/template/metadata/annotations
-            value:
-                cove.dev/forced-failure-test: "549"
