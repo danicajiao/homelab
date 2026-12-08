@@ -3,9 +3,24 @@
 #
 # Argo CD runs this Job before it applies anything else in the sync. If the
 # Job fails, the sync ends Failed, no Deployment changes and the old pods keep
-# serving. Hooks run on every sync, including self-heal syncs; with nothing
-# pending the Job is a no-op that leaves one Completed pod behind (the previous
-# run's Job and pod are deleted when the next sync creates a new one).
+# serving. With nothing pending the Job is a no-op that leaves one Completed
+# pod behind (the previous run's Job and pod are deleted when the next sync
+# creates a new one).
+#
+# When the hook does NOT run:
+#   - Self-heal syncs. They sync only the drifted resources, and Argo CD skips
+#     hooks on a partial sync. Keep manifests free of operator-defaulted drift
+#     (see base/cove-db/cluster.yaml).
+#   - A change to this Job alone. It's a hook, not a tracked resource, so the
+#     app stays Synced and no sync starts. Sync by hand to run it.
+#   - Stale operation state (argoproj/argo-cd#28701, open as of v3.4.x).
+#     After a partial sync, its resource list stays in the Application's
+#     status.operationState. The next sync that waits on this hook resumes
+#     with that list, skips the hook and ends "Partial sync ... succeeded"
+#     before the Job finishes. If the controller log shows that, clear it
+#     while no sync is running:
+#       kubectl -n argocd patch application cove-staging --type merge -p \
+#         '{"status":{"operationState":{"retryCount":null,"operation":{"retry":null,"sync":{"resources":null,"syncStrategy":null}}}}}'
 #
 # What it runs: the cove-migrate image (danicajiao/cove#542), which migrates
 # every service up in the order in scripts/migration-order. It never migrates

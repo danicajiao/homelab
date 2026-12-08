@@ -59,9 +59,15 @@ spec:
     # (external-secret-migrator.yaml).
     managed:
         roles:
+            # connectionLimit and inherit are CNPG's defaults, written out so
+            # the live role matches git. A field the operator fills in shows
+            # as drift, and Argo CD's self-heal then runs a partial sync that
+            # skips the cove-migrate hook (see components/migrate/job.yaml).
             - name: cove_migrator
               ensure: present
               login: true
+              connectionLimit: -1
+              inherit: true
               inRoles:
                   - app
               passwordSecret:
