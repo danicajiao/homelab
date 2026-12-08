@@ -1,0 +1,91 @@
+# cove-migrate: database migrations as an Argo CD PreSync hook
+# (danicajiao/cove#549).
+#
+# Argo CD runs this Job before it applies anything else in the sync. If the
+# Job fails, the sync ends Failed, no Deployment changes and the old pods keep
+# serving. Hooks run on every sync, including self-heal syncs; with nothing
+# pending the Job is a no-op that leaves one Completed pod behind (the previous
+# run's Job and pod are deleted when the next sync creates a new one).
+#
+# What it runs: the cove-migrate image (danicajiao/cove#542), which migrates
+# every service up in the order in scripts/migration-order. It never migrates
+# down. Each service keeps its own tracking table (schema_migrations_cove_*).
+#
+# It connects as cove_migrator through the cove-db-migrator secret
+# (base/cove-db/external-secret-migrator.yaml), never as the services'
+# cove-db-app. Its URL sets role=app, so new objects are owned by app.
+#
+# When a migration fails:
+#   - backoffLimit is 0 on purpose: a failed migration leaves its service at a
+#     "dirty" version, and a retry would fail on that anyway.
+#   - A dirty version stops every later sync until someone fixes the database
+#     and runs `migrate force <version>` by hand. See "Dirty migration state"
+#     in danicajiao/cove docs/DATABASE_MIGRATIONS.md.
+#
+# Drops and renames: the Job runs before the new pods start, while the old
+# pods still serve. A migration that drops or renames something the running
+# images use breaks them for the length of the Job plus the rollout. Ship such
+# a migration one release after the code stops using what it removes.
+#
+# New environments: the cove-db Cluster is part of this same Argo CD
+# Application, so in a brand-new namespace the hook runs before the database
+# exists and fails until CNPG finishes bootstrapping. Sync a new environment
+# once without this component, then add it.
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: cove-migrate
+    annotations:
+        argocd.argoproj.io/hook: PreSync
+        # Keep the last run's Job, pod and logs until the next sync replaces
+        # them.
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+    backoffLimit: 0
+    activeDeadlineSeconds: 600
+    template:
+        metadata:
+            labels:
+                app: cove-migrate
+        spec:
+            restartPolicy: Never
+            imagePullSecrets:
+                - name: gar-pull-secret
+            securityContext:
+                runAsNonRoot: true
+                # The image's non-root user.
+                runAsUser: 65532
+                runAsGroup: 65532
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: cove-migrate
+                  # Tag or digest pinned by each overlay's `images:`.
+                  image: us-central1-docker.pkg.dev/cove-6a685/services/cove-migrate
+                  env:
+                      - name: DATABASE_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: cove-db-migrator
+                                key: DATABASE_URL
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                  volumeMounts:
+                      # bash may need a writable /tmp; the root filesystem is
+                      # read-only.
+                      - name: tmp
+                        mountPath: /tmp
+                  resources:
+                      requests:
+                          cpu: 50m
+                          memory: 64Mi
+                      limits:
+                          cpu: 500m
+                          memory: 256Mi
+            volumes:
+                - name: tmp
+                  emptyDir: {}

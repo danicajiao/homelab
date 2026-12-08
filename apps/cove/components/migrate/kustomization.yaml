@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+# Runs database migrations before every sync (danicajiao/cove#549). See the
+# header of job.yaml. Staging includes this component; prod adds it in the
+# first prod promotion through CD (danicajiao/cove#553), together with its
+# image bump, so the hook doesn't migrate prod ahead of its images.
+resources:
+    - job.yaml

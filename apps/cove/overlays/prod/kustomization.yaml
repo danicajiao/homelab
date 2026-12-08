@@ -28,6 +28,16 @@ images:
       newTag: sha-557d3e856ccf5ddd5a4949ad2d377fccf5d1947c
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-user
       newTag: sha-557d3e856ccf5ddd5a4949ad2d377fccf5d1947c
+    # cove-migrate runs the database migrations (components/migrate). Prod
+    # doesn't include the component yet (danicajiao/cove#553), so this pin
+    # does nothing for now. Pinned by
+    # digest, not a sha- tag, until cove's cd-services takes over the bumps
+    # (danicajiao/cove#544): the current bump job rewrites every `newTag: sha-`
+    # line, and main doesn't build cove-migrate yet. This digest is
+    # cove-migrate:sha-ac614b978ae3f34616a2c834d53251771e2911ef, built from
+    # danicajiao/cove's integration/COVE-540-automate-deploys.
+    - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-migrate
+      digest: sha256:bc4541d3aee026b600a57b73f6bdd1dc75f47e7cc9f29cc922aa9c3d11480bd9
 
 # Override IMGPROXY_BASE_URL for prod — base defaults to the staging URL.
 patches:
