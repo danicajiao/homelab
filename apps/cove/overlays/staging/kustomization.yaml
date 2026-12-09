@@ -64,3 +64,13 @@ patches:
           - op: replace
             path: /spec/data/0/remoteRef/key
             value: cove-db-migrator-password-staging
+    # TEMPORARY forced-failure test for danicajiao/cove#551. Revert after the
+    # test: the seed runner refuses to start with COVE_SEED_ENV=prod, so the
+    # PostSync hook fails after the rollout.
+    - target:
+          kind: Job
+          name: cove-seed
+      patch: |-
+          - op: replace
+            path: /spec/template/spec/containers/0/env/0/value
+            value: prod
