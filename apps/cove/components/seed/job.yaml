@@ -1,0 +1,89 @@
+# cove-seed: demo data as an Argo CD PostSync hook, staging only
+# (danicajiao/cove#551).
+#
+# Argo CD runs this Job after a sync has applied everything and the app is
+# healthy, so it always runs after the cove-migrate PreSync Job and the
+# rollout. It runs the cove-migrate image's `seed` command
+# (scripts/seed.sh), which applies every danicajiao/cove seeds/NNN_*.sql file,
+# each in one transaction. With no seed files it logs "no seed files" and
+# exits 0. See "Seed data" in danicajiao/cove docs/DATABASE_MIGRATIONS.md.
+#
+# There's no tracking table: every file runs on every sync, so seed files must
+# be idempotent, and a second sync with the same files changes nothing.
+#
+# It uses the same image (pinned by the overlay's cove-migrate `images:`
+# entry) and the same cove_migrator login as the migrate Job; its URL sets
+# role=app, so seeds write as the owner of every schema.
+#
+# When a seed fails: the hook fails and the sync ends Failed, but only after
+# the rollout, so the services stay up on the new version. A failing file is
+# rolled back. Fix the seed file in danicajiao/cove and the next sync
+# re-applies everything. backoffLimit is 0: a broken seed fails the same way
+# on a retry.
+#
+# Like every hook, it doesn't run on a change to this Job alone (the app stays
+# Synced); sync by hand. See the migrate Job's header for the other cases.
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: cove-seed
+    annotations:
+        argocd.argoproj.io/hook: PostSync
+        # Keep the last run's Job, pod and logs until the next sync replaces
+        # them.
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+    backoffLimit: 0
+    activeDeadlineSeconds: 600
+    template:
+        metadata:
+            labels:
+                app: cove-seed
+        spec:
+            restartPolicy: Never
+            imagePullSecrets:
+                - name: gar-pull-secret
+            securityContext:
+                runAsNonRoot: true
+                # The image's non-root user.
+                runAsUser: 65532
+                runAsGroup: 65532
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: cove-seed
+                  # The cove-migrate image. Tag or digest pinned by the
+                  # overlay's `images:` entry for cove-migrate.
+                  image: us-central1-docker.pkg.dev/cove-6a685/services/cove-migrate
+                  args:
+                      - seed
+                  env:
+                      # The seed runner refuses to start without it.
+                      - name: COVE_SEED_ENV
+                        value: staging
+                      - name: DATABASE_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: cove-db-migrator
+                                key: DATABASE_URL
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                  volumeMounts:
+                      # bash and psql may need a writable /tmp; the root
+                      # filesystem is read-only.
+                      - name: tmp
+                        mountPath: /tmp
+                  resources:
+                      requests:
+                          cpu: 50m
+                          memory: 64Mi
+                      limits:
+                          cpu: 500m
+                          memory: 256Mi
+            volumes:
+                - name: tmp
+                  emptyDir: {}
