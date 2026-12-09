@@ -10,9 +10,11 @@ namespace: cove-staging
 resources:
     - ../../base
 
-# Database migrations as a PreSync hook (danicajiao/cove#549).
+# Database migrations as a PreSync hook (danicajiao/cove#549), and demo data
+# as a PostSync hook (danicajiao/cove#551). Only staging includes seed.
 components:
     - ../../components/migrate
+    - ../../components/seed
 
 # Pin services to the most recent successful CI build promoted to staging.
 # All five services share one SHA.
@@ -32,14 +34,16 @@ images:
       newTag: sha-6f1d23e10d0b695f83cb1278491942d979570b46
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-user
       newTag: sha-6f1d23e10d0b695f83cb1278491942d979570b46
-    # cove-migrate runs the database migrations (components/migrate). Pinned by
-    # digest, not a sha- tag, until cove's cd-services takes over the bumps
-    # (danicajiao/cove#544): the current bump job rewrites every `newTag: sha-`
-    # line, and main doesn't build cove-migrate yet. This digest is
-    # cove-migrate:sha-ac614b978ae3f34616a2c834d53251771e2911ef, built from
-    # danicajiao/cove's integration/COVE-540-automate-deploys.
+    # cove-migrate runs the database migrations (components/migrate) and the
+    # seeds (components/seed). Pinned by digest, not a sha- tag, until cove's
+    # cd-services takes over the bumps (danicajiao/cove#544): the current bump
+    # job rewrites every `newTag: sha-` line, and main doesn't build
+    # cove-migrate yet. This digest is
+    # cove-migrate:sha-b4039268c08472c6a7be9ebba2e877dc7398cf5c, built from
+    # danicajiao/cove's integration/COVE-540-automate-deploys (the first build
+    # with the `seed` command, danicajiao/cove#550).
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-migrate
-      digest: sha256:bc4541d3aee026b600a57b73f6bdd1dc75f47e7cc9f29cc922aa9c3d11480bd9
+      digest: sha256:fe50339b264c2d9b2170cb5e653a991db0d4674d3ce3ad14f1151ac8dcb1d3d1
 
 # Per-env backup serverName (a Barman Cloud Plugin parameter on the Cluster) so
 # staging/prod don't collide under the one `postgres-backups` Garage bucket
