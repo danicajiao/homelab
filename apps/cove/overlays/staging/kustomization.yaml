@@ -16,13 +16,9 @@ components:
     - ../../components/migrate
     - ../../components/seed
 
-# Pin services to the most recent successful CI build promoted to staging.
-# All five services share one SHA.
-# cove-media, cove-catalog and cove-directory replaced cove-image and cove-item
-# (danicajiao/cove#413, #414, #416). The cutover (danicajiao/cove#400) pinned
-# both overlays to the integration-branch build; CI's bump job rewrites every
-# newTag line after that.
-# Update every tag each time a new build is promoted to staging.
+# Image tags are set by danicajiao/cove's cd-services, which pushes a commit
+# here after each successful services build on main. All six packages share
+# one SHA. Don't edit them by hand; use cd-services `redeploy` to pin a build.
 images:
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-api
       newTag: sha-9ae58d1826e3c7cb2280f2f41b729826d3390c2e
@@ -35,13 +31,7 @@ images:
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-user
       newTag: sha-9ae58d1826e3c7cb2280f2f41b729826d3390c2e
     # cove-migrate runs the database migrations (components/migrate) and the
-    # seeds (components/seed). Pinned by digest, not a sha- tag, until cove's
-    # cd-services takes over the bumps (danicajiao/cove#544): the current bump
-    # job rewrites every `newTag: sha-` line, and main doesn't build
-    # cove-migrate yet. This digest is
-    # cove-migrate:sha-b4039268c08472c6a7be9ebba2e877dc7398cf5c, built from
-    # danicajiao/cove's integration/COVE-540-automate-deploys (the first build
-    # with the `seed` command, danicajiao/cove#550).
+    # seeds (components/seed).
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-migrate
       newTag: sha-9ae58d1826e3c7cb2280f2f41b729826d3390c2e
 
