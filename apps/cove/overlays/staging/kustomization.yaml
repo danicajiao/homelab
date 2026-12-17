@@ -21,19 +21,19 @@ components:
 # one SHA. Don't edit them by hand; use cd-services `redeploy` to pin a build.
 images:
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-api
-      newTag: sha-09c45c42801628050dd4a84b372d7c0f7abe5799
+      newTag: sha-4f74e49d246fef60ac36aa37d55dc583c37a9adc
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-media
-      newTag: sha-09c45c42801628050dd4a84b372d7c0f7abe5799
+      newTag: sha-4f74e49d246fef60ac36aa37d55dc583c37a9adc
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-catalog
-      newTag: sha-09c45c42801628050dd4a84b372d7c0f7abe5799
+      newTag: sha-4f74e49d246fef60ac36aa37d55dc583c37a9adc
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-directory
-      newTag: sha-09c45c42801628050dd4a84b372d7c0f7abe5799
+      newTag: sha-4f74e49d246fef60ac36aa37d55dc583c37a9adc
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-user
-      newTag: sha-09c45c42801628050dd4a84b372d7c0f7abe5799
+      newTag: sha-4f74e49d246fef60ac36aa37d55dc583c37a9adc
     # cove-migrate runs the database migrations (components/migrate) and the
     # seeds (components/seed).
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-migrate
-      newTag: sha-09c45c42801628050dd4a84b372d7c0f7abe5799
+      newTag: sha-4f74e49d246fef60ac36aa37d55dc583c37a9adc
 
 # Per-env backup serverName (a Barman Cloud Plugin parameter on the Cluster) so
 # staging/prod don't collide under the one `postgres-backups` Garage bucket
