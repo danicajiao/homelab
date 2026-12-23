@@ -20,11 +20,11 @@ Only `cove-api` is public. Everything else is a ClusterIP Service that `cove-api
 | Service | Routes (via `cove-api`) | Postgres schema | Secrets |
 |---|---|---|---|
 | `cove-api` | public gateway; `/i/*` → imgproxy | — | Firebase service account |
-| `cove-media` | `/images`, `/images/*` | — | imgproxy signing keys, Garage `cove-media` creds |
+| `cove-media` | `/images`, `/images/*` | — | imgproxy signing keys, Garage creds for the environment's image bucket (`cove-media-staging` / `cove-media-prod`) |
 | `cove-catalog` | `/discovery`, `/categories`, `/items/*` | `catalog` | `cove-db-app`, imgproxy signing keys |
 | `cove-directory` | `/producers/*`, `/places/*` | `directory` | `cove-db-app`, imgproxy signing keys |
 | `cove-user` | `/users/*`, `/recommendations/*` | `profile` | `cove-db-app` |
-| `imgproxy` | — | — | imgproxy signing keys, Garage `cove-media` creds |
+| `imgproxy` | — | — | imgproxy signing keys, Garage creds for the environment's image bucket (`cove-media-staging` / `cove-media-prod`) |
 
 The services connect as the CNPG `app` user for now. `cove-db/cluster.yaml` bootstraps one role per service (`cove_catalog`, `cove_directory`, `cove_user`) for when role separation is enforced. Bootstrap SQL only runs when a cluster is created, so existing clusters get role changes by hand.
 

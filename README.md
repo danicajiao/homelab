@@ -63,7 +63,7 @@ Each operator has a runbook covering install, day-2 operations, and any manual b
 | Argo CD | GitOps reconciler | [docs/argocd-install.md](docs/argocd-install.md) |
 | External Secrets Operator | Sync GCP Secret Manager → K8s Secrets | [docs/external-secrets-install.md](docs/external-secrets-install.md) |
 | CloudNativePG (CNPG) | Postgres `Cluster` CRDs (clusters provisioned in Phase 3) | [docs/cnpg-install.md](docs/cnpg-install.md) |
-| Garage | S3-compatible object storage (`cove-media`, `postgres-backups`, `loki` buckets) | [docs/garage-install.md](docs/garage-install.md) |
+| Garage | S3-compatible object storage (`cove-media-staging`, `cove-media-prod`, `postgres-backups`, `loki` buckets) | [docs/garage-install.md](docs/garage-install.md) |
 | kube-prometheus-stack | Prometheus + Grafana + Alertmanager + node-exporter + kube-state-metrics | [docs/kube-prometheus-stack-install.md](docs/kube-prometheus-stack-install.md) |
 | Loki | Log aggregation (Garage S3 backend, 14d retention) | [docs/loki-install.md](docs/loki-install.md) |
 | Grafana Alloy | Log collector DaemonSet (tails pod logs → Loki) | [docs/loki-install.md](docs/loki-install.md) |
