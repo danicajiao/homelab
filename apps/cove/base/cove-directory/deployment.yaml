@@ -13,7 +13,8 @@
 #   - imgproxy-signing-keys: IMGPROXY_KEY and IMGPROXY_SALT for signing
 #     variant URLs. Reuses the same secret as cove-media.
 #
-# IMGPROXY_BASE_URL defaults to staging; the prod overlay patches it.
+# IMGPROXY_BASE_URL and IMGPROXY_BUCKET default to staging; the prod overlay
+# patches them.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -60,7 +61,7 @@ spec:
                       - name: IMGPROXY_BASE_URL
                         value: "https://staging-api.coveapp.dev/i"
                       - name: IMGPROXY_BUCKET
-                        value: "cove-media"
+                        value: "cove-media-staging"
                   livenessProbe:
                       httpGet:
                           path: /health

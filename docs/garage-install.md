@@ -16,6 +16,8 @@
 
 All of this is reconciled by Argo CD via the `garage` Application at `argocd/garage.yaml`. The Application is two-source: source 1 is the upstream Helm chart pulled from the Garage git repo, source 2 is `infra/garage/` (namespace + smoke-test ExternalSecret).
 
+> **Image buckets since December 2026 ([danicajiao/cove#640](https://github.com/danicajiao/cove/issues/640)):** the bucket this runbook creates as `cove-media` is now `cove-media-staging`, still with the `cove-media` key and the `garage-cove-media-*` secrets. Prod has its own bucket, `cove-media-prod`, with the `cove-media-prod` key and the `garage-cove-media-prod-*` secrets. On a fresh install, use those two names in Steps 3–5 and in the smoke test. To create a bucket's key without printing its secret, see [Adding a bucket key without printing it](#adding-a-bucket-key-without-printing-it).
+
 ## Why Garage (not MinIO)
 
 Original Phase 0 spec called for MinIO. We swapped during Phase 0 implementation because MinIO removed the admin UI from the OSS/AGPL build in mid-2025 and several senior maintainers left over governance disputes; Garage is actively maintained, S3-compatible, and designed for self-hosted single-node deployments — exactly this cluster's profile. Both speak S3, so consumers (iOS clients, CNPG backups, imgproxy) don't care which backend they're hitting. Full rationale: [danicajiao/cove#213](https://github.com/danicajiao/cove/issues/213).
@@ -295,6 +297,22 @@ echo -n "<access-key-id>" | gcloud secrets create garage-<new-bucket>-access-key
     --project cove-6a685 --data-file=- --replication-policy=automatic
 echo -n "<secret-access-key>" | gcloud secrets create garage-<new-bucket>-secret-key \
     --project cove-6a685 --data-file=- --replication-policy=automatic
+```
+
+### Adding a bucket key without printing it
+
+This creates prod's image key and sends both values straight to Secret Manager:
+
+```bash
+kubectl -n garage exec garage-0 -c garage -- /garage key create cove-media-prod >/dev/null
+kubectl -n garage exec garage-0 -c garage -- /garage bucket allow cove-media-prod \
+    --key cove-media-prod --read --write --owner
+info=$(kubectl -n garage exec garage-0 -c garage -- /garage key info cove-media-prod --show-secret 2>/dev/null)
+printf '%s' "$(awk '/^Key ID:/{print $3}' <<<"$info")" | gcloud secrets create garage-cove-media-prod-access-key \
+    --project cove-6a685 --data-file=- --replication-policy=automatic
+printf '%s' "$(awk '/^Secret key:/{print $3}' <<<"$info")" | gcloud secrets create garage-cove-media-prod-secret-key \
+    --project cove-6a685 --data-file=- --replication-policy=automatic
+unset info
 ```
 
 If you want a smoke-test ExternalSecret in this repo for the new bucket, mirror `infra/garage/external-secret-cove-media.yaml` and add it to `infra/garage/kustomization.yaml`.

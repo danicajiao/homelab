@@ -18,7 +18,7 @@ The rule is **consumer-owns**: a secret lives in the GCP project of the *workloa
 
 | Example secret | Consumer | Project | Store |
 |---|---|---|---|
-| `garage-cove-media-access-key` (S3 key for the `cove-media` bucket) | cove-media, CNPG `Cluster` resources for cove DBs | `cove-6a685` | `gcp-cove` |
+| `garage-cove-media-access-key` (S3 key for the `cove-media-staging` bucket; prod's is `garage-cove-media-prod-access-key`) | cove-media, CNPG `Cluster` resources for cove DBs | `cove-6a685` | `gcp-cove` |
 | `garage-postgres-backups-*-key` | CNPG cluster running cove's database | `cove-6a685` | `gcp-cove` |
 | `cove-api-firebase-service-account` (Firebase Admin SDK creds for cove-api) | `cove-api` in the `cove-staging` / `cove-prod` namespaces | `cove-6a685` | `gcp-cove` |
 | `minecraft-curseforge-api-key` | Minecraft server in the `gaming` namespace | `homelab-495921` | `gcp-homelab` |

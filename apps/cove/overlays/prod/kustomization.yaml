@@ -33,7 +33,8 @@ images:
     - name: us-central1-docker.pkg.dev/cove-6a685/services/cove-migrate
       newTag: sha-9ae58d1826e3c7cb2280f2f41b729826d3390c2e
 
-# Override IMGPROXY_BASE_URL for prod — base defaults to the staging URL.
+# Override IMGPROXY_BASE_URL and the image bucket for prod — base defaults to
+# staging (danicajiao/cove#640).
 patches:
     - patch: |-
           apiVersion: apps/v1
@@ -48,6 +49,18 @@ patches:
                             env:
                                 - name: IMGPROXY_BASE_URL
                                   value: "https://api.coveapp.dev/i"
+                                - name: IMGPROXY_BUCKET
+                                  value: "cove-media-prod"
+                                - name: GARAGE_BUCKET
+                                  value: "cove-media-prod"
+                                - name: GARAGE_ACCESS_KEY_ID
+                                  valueFrom:
+                                      secretKeyRef:
+                                          name: imgproxy-garage-creds-prod
+                                - name: GARAGE_SECRET_ACCESS_KEY
+                                  valueFrom:
+                                      secretKeyRef:
+                                          name: imgproxy-garage-creds-prod
       target:
           kind: Deployment
           name: cove-media
@@ -64,6 +77,8 @@ patches:
                             env:
                                 - name: IMGPROXY_BASE_URL
                                   value: "https://api.coveapp.dev/i"
+                                - name: IMGPROXY_BUCKET
+                                  value: "cove-media-prod"
       target:
           kind: Deployment
           name: cove-catalog
@@ -80,6 +95,8 @@ patches:
                             env:
                                 - name: IMGPROXY_BASE_URL
                                   value: "https://api.coveapp.dev/i"
+                                - name: IMGPROXY_BUCKET
+                                  value: "cove-media-prod"
       target:
           kind: Deployment
           name: cove-directory
@@ -96,9 +113,49 @@ patches:
                             env:
                                 - name: IMGPROXY_BASE_URL
                                   value: "https://api.coveapp.dev/i"
+                                - name: IMGPROXY_BUCKET
+                                  value: "cove-media-prod"
       target:
           kind: Deployment
           name: cove-user
+    # Prod's own Garage key, which can only reach cove-media-prod. It syncs into
+    # a new Secret name so the pods can't start with the staging key: they wait
+    # until this Secret exists, and the old pods keep serving until then.
+    - target:
+          kind: ExternalSecret
+          name: imgproxy-garage-creds
+      patch: |-
+          - op: replace
+            path: /spec/target/name
+            value: imgproxy-garage-creds-prod
+          - op: replace
+            path: /spec/data/0/remoteRef/key
+            value: garage-cove-media-prod-access-key
+          - op: replace
+            path: /spec/data/1/remoteRef/key
+            value: garage-cove-media-prod-secret-key
+    - patch: |-
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+              name: imgproxy
+          spec:
+              template:
+                  spec:
+                      containers:
+                          - name: imgproxy
+                            env:
+                                - name: AWS_ACCESS_KEY_ID
+                                  valueFrom:
+                                      secretKeyRef:
+                                          name: imgproxy-garage-creds-prod
+                                - name: AWS_SECRET_ACCESS_KEY
+                                  valueFrom:
+                                      secretKeyRef:
+                                          name: imgproxy-garage-creds-prod
+      target:
+          kind: Deployment
+          name: imgproxy
     # Per-env backup serverName (a Barman Cloud Plugin parameter on the Cluster)
     # so staging/prod don't collide under the one `postgres-backups` Garage
     # bucket (backups live at <destinationPath>/<serverName>/).

@@ -1,7 +1,8 @@
 # imgproxy Deployment.
 #
 # Runs the OSS imgproxy image (free, MIT licensed). Resizes and re-encodes
-# images on the fly from the Garage `cove-media` S3 bucket. Clients never
+# images on the fly from the environment's Garage bucket (`cove-media-staging`
+# or `cove-media-prod`; the bucket name comes from the signed URL). Clients never
 # call imgproxy directly — cove-api routes /i/* to this service, and
 # cove-media, cove-catalog and cove-directory generate signed URLs that imgproxy verifies before serving.
 #
@@ -28,7 +29,7 @@ spec:
                   ports:
                       - containerPort: 8080
                   env:
-                      # S3 source — reads originals from Garage `cove-media` bucket.
+                      # S3 source — reads originals from the environment's Garage bucket.
                       - name: IMGPROXY_USE_S3
                         value: "true"
                       - name: IMGPROXY_S3_ENDPOINT
